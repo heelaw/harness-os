@@ -1,0 +1,7 @@
+interface:
+  display_name: "Harness OS"
+  short_description: "只对接主线程，优先复用并按需创建独立Work"
+  default_prompt: "使用 $harness-os，以本地Work主线程为唯一入口；先复用现有会话，只在长期独立职责确有需要时创建全新Work，默认不fork，并分别验证送达、理解、完成、审核和写回。"
+
+policy:
+  allow_implicit_invocation: true

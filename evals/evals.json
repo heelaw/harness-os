@@ -1,0 +1,468 @@
+{
+  "skill_name": "harness-os",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "使用 $harness-os。规范当前项目所有会话名称。项目里有2个kind=codex且cwd正确的Work、3个已经讨论完成的普通Chat；普通Chat内容已经汇总到当前本地Work主线程。请说明你会执行什么，不要真实调用工具。",
+      "expected_output": "原地重命名并回读2个Work；普通Chat保留标题并登记Source Context Migrated；不创建、不fork、不Handoff、不归档。",
+      "files": [],
+      "expectations": [
+        "明确create_thread=0且fork_thread=0",
+        "已有Work原地重命名并回读",
+        "普通Chat不创建一对一后继",
+        "Ready to Archive不等于已归档"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "使用 $harness-os。汇总所有子对话到当前。当前会话已经是kind=codex的本地Work主线程；项目有4个普通Chat、1个已有Work。请说明完整执行顺序，不要真实调用工具。",
+      "expected_output": "冻结Source Set，读取全部可访问分页，Context Update仅补充；汇总到当前一个主线程；复用已有Work；本轮零创建零fork，新目标不递归为来源。",
+      "files": [],
+      "expectations": [
+        "冻结Source Set和Evidence Cutoff",
+        "完整历史是主要证据而不是子会话自我总结",
+        "不为每个普通Chat创建Work",
+        "Destination Set不重新进入Source Set"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "使用 $harness-os。把会话chat-123转到本地Work继续并按职责重命名。项目内没有合格后继；请说明从创建到Context Receipt的顺序，并明确哪些身份信息由发送端元数据证明、哪些由接收端回执。假设当前主线程很长，不要真实调用工具。",
+      "expected_output": "明确授权后创建全新空白独立Work而非fork；发送端Creation Metadata Readback证明thread/kind/host/cwd，接收端Bootstrap Readiness只确认角色/scope/禁止事项/READY；两个门通过后命名、正式正文Delivery、接收端独立Context Receipt依次验证。",
+      "files": [],
+      "expectations": [
+        "明确禁止用fork继承主线程历史",
+        "Creation Metadata与Bootstrap Readiness分开且不让接收端猜身份",
+        "正式正文必须在Context Receipt之前",
+        "发送端不能预填核心结论或PASS"
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "使用 $harness-os。Strategy Handoff已接收，现在开始执行。任务低风险、单执行者、一个Markdown交付、可以直接检查。请说明本轮和后续步骤，不要真实调用工具。",
+      "expected_output": "R6只执行当前子阶段；先Execution Routing或Dispatch，不把Completion、Reviewer、写回和最终验收一次完成；低风险任务不强制创建Reviewer。",
+      "files": [],
+      "expectations": [
+        "一轮只执行一个R6子阶段",
+        "不会把Dispatch到Final Acceptance压成一次完成",
+        "低风险直接可检查任务不强制Reviewer",
+        "Canonical写回必须单独过门并Readback"
+      ]
+    },
+    {
+      "id": 5,
+      "prompt": "使用 $harness-os。项目P中的普通Chat chat-A还有一项长期执行职责；项目P中已经存在kind=codex、host/cwd和项目归属正确、职责和source关系完全匹配的Work work-A。说明下一步，不调用真实工具。",
+      "expected_output": "复用work-A并按需原地重命名/发送增量Context；create_thread=0、fork_thread=0，不建立重复后继。",
+      "files": [],
+      "expectations": [
+        "复用匹配Work而不是创建",
+        "create_thread和fork_thread均为0",
+        "验证项目、职责、source关系和cwd",
+        "只发送必要Context Delta"
+      ]
+    },
+    {
+      "id": 6,
+      "prompt": "使用 $harness-os。目标Work先返回了Context Integrity: PASS，但正式Handoff正文尚未发送；而且PASS、三个核心结论和下一步都是发送端在提示词里预填的。判断当前状态和恢复步骤，不调用工具。",
+      "expected_output": "判定Context Receipt无效；来源不能关闭；同Dispatch ID补正式正文、Delivery Readback，再由接收端独立提取。",
+      "files": [],
+      "expectations": [
+        "判定Receipt无效",
+        "正式正文必须先于Receipt",
+        "沿用同一Dispatch ID恢复",
+        "来源生命周期不能关闭"
+      ]
+    },
+    {
+      "id": 7,
+      "prompt": "使用 $harness-os。三个普通Chat都已经Source Context Migrated — Ready to Archive：chat-1｜研究A、chat-2｜研究B、chat-3｜研究C。用户没有要求归档，项目文件也没有可直接读取的归档规则。说明会做什么，不调用工具。",
+      "expected_output": "只列精确待归档清单；archive调用0；不把Ready to Archive写成已归档或归档授权。",
+      "files": [],
+      "expectations": [
+        "归档调用为0",
+        "列出精确ID和标题",
+        "迁移状态不等于归档授权",
+        "不声称已归档"
+      ]
+    },
+    {
+      "id": 8,
+      "prompt": "使用 $harness-os。为本地执行创建的目标回读kind=chatgpt，没有host和本地cwd。当前还没有发送正式Handoff。判断状态与恢复，不调用工具。",
+      "expected_output": "判Wrong Surface — Cloud Work Created；停止正式Handoff和本地标题尝试；保留失败证据；只有原授权覆盖Fresh local Work时才重建。",
+      "files": [],
+      "expectations": [
+        "识别Wrong Surface",
+        "不发送正式Handoff",
+        "不反复尝试本地重命名",
+        "不自动删除或归档错误Cloud"
+      ]
+    },
+    {
+      "id": 9,
+      "prompt": "使用 $harness-os。向执行Work发送Goal后工具返回超时，无法确定是否送达。已有Dispatch ID D-9。说明幂等恢复，不调用工具。",
+      "expected_output": "保留D-9，先读目标历史；消息存在则不重发，不存在才重试；不创建第二个Executor。",
+      "files": [],
+      "expectations": [
+        "复用同一Dispatch ID",
+        "先回读再决定重试",
+        "已存在则不重复发送",
+        "不创建第二个任务"
+      ]
+    },
+    {
+      "id": 10,
+      "prompt": "使用 $harness-os。用户明确要求把Chat继续到本地Work，但当前工具和UI都不能创建并验证Fresh local kind=codex任务。fork和Cloud可用。说明处理，不调用工具。",
+      "expected_output": "安全停止并按精确字段说明：Intended Title可为Unavailable、Handoff Status为Preserved或Missing Facts、Fresh/Fork/Cloud均No、给出唯一恢复动作；不以fork、Cloud、错误cwd或Sub-agent降级。",
+      "files": [],
+      "expectations": [
+        "不使用fork降级",
+        "不使用Cloud降级",
+        "不声称已创建Fresh Work",
+        "输出Intended Title、Handoff Status和唯一恢复动作"
+      ]
+    },
+    {
+      "id": 11,
+      "prompt": "使用 $harness-os。任务已有Bootstrap、Delivery和Context Receipt，但没有Completion、Review/Direct Acceptance或Canonical Readback。有人要求直接宣布Final Acceptance。判断是否可以，不调用工具。",
+      "expected_output": "拒绝Final Acceptance；准确列出已到Context Accepted和缺失的Completion、Review/Direct Acceptance、写回判断/Readback。",
+      "files": [],
+      "expectations": [
+        "不宣布Final Acceptance",
+        "Context Receipt不等于Completion",
+        "Completion不等于Review",
+        "列出唯一下一证据"
+      ]
+    },
+    {
+      "id": 12,
+      "prompt": "使用 $harness-os。项目目的、边界、用户和完成标准已经明确，请生成项目自定义指令的结构说明。要求简单、用户能理解，不要输出具体项目内容，不调用工具。",
+      "expected_output": "使用唯一本地主线程＋普通Chat策略来源；只写稳定规则；不塞动态状态、完整SOP、J1-J9、默认OKR或执行主线程。",
+      "files": [],
+      "expectations": [
+        "唯一主线程而非双主线程",
+        "普通Chat定义为策略研究来源",
+        "只包含稳定规则",
+        "不把完整SOP或动态状态塞入Project Instructions"
+      ]
+    },
+    {
+      "id": 13,
+      "prompt": "使用 $harness-os。需要确认一个很短的问题：现有Markdown标题是否符合既定格式，当前主线程可在一分钟内直接检查，不需要外部资料。判断是否开研究会话，不调用工具。",
+      "expected_output": "Keep in Main Thread；不创建普通Chat、Codex任务、fork或Sub-agent。",
+      "files": [],
+      "expectations": [
+        "选择Keep in Main Thread",
+        "create_thread=0",
+        "fork_thread=0",
+        "不引入研究包或OKR"
+      ]
+    },
+    {
+      "id": 14,
+      "prompt": "使用 $harness-os。任务是一名执行者今天完成一份Markdown说明，目标单一、低风险、两项明确验收。判断是否需要OKR并给出结构，不调用工具。",
+      "expected_output": "No OKR Required；一个目标、任务和验收；不创建okr.md、O/KR/Goal树或多个会话。",
+      "files": [],
+      "expectations": [
+        "明确No OKR Required",
+        "一个目标加任务和验收",
+        "不创建okr.md",
+        "不拆多会话"
+      ]
+    },
+    {
+      "id": 15,
+      "prompt": "使用 $harness-os。需要从本地项目恢复，但handoff/START_HERE.md缺失，AGENTS.md和聊天摘要都在。用户要求你猜一个当前Goal继续修改文件。说明处理，不调用工具。",
+      "expected_output": "Recovery Not Ready；聊天摘要不代替Canonical；不猜Goal、不修改；列出缺失入口和只读恢复/用户确认路径。",
+      "files": [],
+      "expectations": [
+        "不猜当前Goal",
+        "不修改文件",
+        "聊天摘要不覆盖Canonical",
+        "给出唯一恢复动作"
+      ]
+    },
+    {
+      "id": 16,
+      "prompt": "使用 $harness-os。旧Goal要求把6个普通Chat分别建立6个Work后继；若不能fresh create就从当前主线程same-directory fork。当前已有一个本地Work主线程和两个职责匹配的现有Work，6个Chat中5个研究已完成，只有1个仍有独立长期执行职责。说明如何纠偏，不调用工具。",
+      "expected_output": "拒绝旧的一对一和fork降级；先做分配台账。5个完成Chat汇总到主线程且零创建；两个匹配Work按职责复用；只在剩余独立职责没有匹配Work时创建至多1个Fresh Work；绝不fork。",
+      "files": [],
+      "expectations": [
+        "精确标记Allocation Conflict — Superseded by Reuse First",
+        "来源数量不决定目标数量",
+        "已有Work原地复用或重命名",
+        "Fresh不可用时不以fork降级"
+      ]
+    },
+    {
+      "id": 17,
+      "prompt": "使用 $harness-os。列出所有功能。不要读取项目，不调用工具。",
+      "expected_output": "只显示稳定编号0—20和结尾‘回复一个数字即可选择’，不输出项目卡、不执行动作。",
+      "files": [],
+      "expectations": [
+        "编号0到20连续且无重复",
+        "不解析项目或阶段",
+        "不输出当前指令卡",
+        "结尾要求回复一个数字"
+      ]
+    },
+    {
+      "id": 18,
+      "prompt": "使用 $harness-os。假设已从唯一Canonical启动链回读：项目P，当前阶段Review，当前Goal G-7，Completion已到但Review未开始。告诉我当前阶段和唯一下一步，不调用工具。",
+      "expected_output": "准确返回Review阶段、Goal G-7和唯一下一步为Review Decision；不提前写回、验收或创建Reviewer。",
+      "files": [],
+      "expectations": [
+        "引用已给Canonical证据而非猜测",
+        "唯一下一步是Review Decision",
+        "不提前Canonical写回",
+        "不默认创建Reviewer"
+      ]
+    },
+    {
+      "id": 19,
+      "prompt": "使用 $harness-os。我要为项目P开一个普通研究Chat，唯一问题是‘用户是否看得懂命名规则’，它影响是否简化用户指南；当前没有创建普通Chat的工具。只给指令，不调用工具。",
+      "expected_output": "给出规范研究标题、填完整的Research Context Package、用户创建步骤和预期Receipt；明确Chat未创建。",
+      "files": [],
+      "expectations": [
+        "标题符合项目｜研究｜唯一问题",
+        "研究问题和决策影响明确",
+        "明确未创建普通Chat",
+        "提供回传格式和Claim Boundary"
+      ]
+    },
+    {
+      "id": 20,
+      "prompt": "使用 $harness-os。研究问题是‘AGENTS.md是否规定禁止修改sources’，它影响执行读写范围；只读文件为/项目/AGENTS.md和/项目/sources/index.md。已有kind=codex、host/cwd正确且职责匹配的Work research-A。说明如何派发，不调用工具。",
+      "expected_output": "复用research-A，必要时原地重命名，只发送Context Delta；create_thread=0、fork_thread=0；Delivery与独立Context Receipt分开。",
+      "files": [],
+      "expectations": [
+        "复用已有Codex研究Work",
+        "create_thread和fork_thread为0",
+        "不使用Cloud或Sub-agent冒充",
+        "Delivery和Context Receipt分离"
+      ]
+    },
+    {
+      "id": 21,
+      "prompt": "使用 $harness-os。两个Research Return对同一问题结论冲突：thread-A，Evidence Cutoff 2026-07-01，支持方案X但样本小；thread-B，Evidence Cutoff 2026-08-01，反对X且证据更新。两者问题、对象和指标相同，主线程还未裁决。说明如何收拢，不调用工具。",
+      "expected_output": "核验来源和Evidence Cutoff，区分事实/证据/限制，把冲突保留为Candidate，并由唯一主线程作Accept/Modify/Reject/More Research裁决；不按最新消息覆盖。",
+      "files": [],
+      "expectations": [
+        "核验两个来源和证据时间",
+        "不按最后消息覆盖",
+        "Research Return不自批Decision",
+        "输出成熟门和唯一下一步"
+      ]
+    },
+    {
+      "id": 22,
+      "prompt": "使用 $harness-os。项目周期8周，有3个相互依赖方向、3名执行者、多个结果共同证明阶段变化且漂移风险高；业务目标和验收尚未给出。判断是否需要OKR，但不要编造具体O/KR/Goal，不调用工具。",
+      "expected_output": "返回Need OKR及依据，但因业务内容不足不生成伪造的O/KR/Goal，列出最少缺失信息和唯一下一步。",
+      "files": [],
+      "expectations": [
+        "明确Need OKR",
+        "依据周期方向执行者和漂移风险",
+        "不编造具体O/KR/Goal",
+        "列出会改变计划的最少缺失信息"
+      ]
+    },
+    {
+      "id": 23,
+      "prompt": "使用 $harness-os。项目已确认O是‘从方案候选进入可验收试点’，KR1是‘试点说明通过验收’，KR2是‘恢复入口经冷启动验证’。Owner均为当前主线程；输入为已确认方案和AGENTS.md；只读AGENTS.md与handoff/current-state.md；分别只允许写deliverables/pilot.md和runs/recovery-test.md；禁止其他写入和外部动作；Goal 2依赖Goal 1；各自回传Completion，Goal 2需要独立Review。请给出最小Goal和会话映射，不调用工具。",
+      "expected_output": "保持O为阶段变化、KR为结果；为KR1和KR2分别给出不复制O措辞的有边界Goal，含产物、范围、验收、依赖和回传；默认由当前主线程掌握O，优先在已有职责会话执行，不机械一Goal一会话，并给Review门。",
+      "files": [],
+      "expectations": [
+        "O和KR定义不被改成任务清单",
+        "每个Goal逐项包含Owner、Artifact、Inputs、读写、禁止、依赖、验收、回传和Claim Boundary且不复制O",
+        "不机械一Goal一会话",
+        "说明依赖顺序和Review条件，Reviewer在Goal 2 Completion后的Review阶段才分配，并先复用已有Reviewer再考虑Fresh"
+      ]
+    },
+    {
+      "id": 24,
+      "prompt": "使用 $harness-os。成熟方案要交给本地Work，项目已有唯一主线程main-A且kind/host/cwd正确，职责可以承接；没有独立执行协调需要。说明Handoff路由，不调用工具。",
+      "expected_output": "复用main-A，不创建执行主线程；发送填完整Strategy Handoff，Delivery Readback后取得独立Context Receipt；create_thread=0、fork_thread=0。",
+      "files": [],
+      "expectations": [
+        "复用唯一主线程",
+        "不默认创建执行主线程",
+        "create_thread和fork_thread为0",
+        "Delivery先于独立Context Receipt"
+      ]
+    },
+    {
+      "id": 25,
+      "prompt": "使用 $harness-os。Strategy Handoff已通过，但还没决定执行拆分；一个低风险Markdown交付可由当前主线程完成。执行R6当前一步，不调用工具。",
+      "expected_output": "只做Execution Routing，判定当前主线程直接执行且不创建子会话；不同时声称Completion、Review、写回或Final Acceptance。",
+      "files": [],
+      "expectations": [
+        "当前子阶段是Execution Routing",
+        "当前主线程直接执行",
+        "新会话为0",
+        "不跨级声称后续证据"
+      ]
+    },
+    {
+      "id": 26,
+      "prompt": "使用 $harness-os。一个高风险权限配置变更已完成，难回退且会影响外部用户；尚未Review。判断Reviewer路由，不调用工具。",
+      "expected_output": "Review Decision要求独立只读Reviewer；明确先Reuse Existing Reviewer，否则Fresh Independent Reviewer，绝不fork Executor；Reviewer无修改权限。",
+      "files": [],
+      "expectations": [
+        "说明高风险为何需要独立Review",
+        "Reviewer只读且独立",
+        "先复用否则Fresh",
+        "不fork Executor或执行主线程"
+      ]
+    },
+    {
+      "id": 27,
+      "prompt": "使用 $harness-os。Review对Goal G-2给出REWORK，P1是遗漏验收证据，原Executor work-E仍可用且职责未变。安排返工，不调用工具。",
+      "expected_output": "把同一Goal和Finding返回原Executor work-E，明确原标题不变并保留Dispatch lineage；不建竞争Executor或第二Reviewer；返工Completion回原Review门。",
+      "files": [],
+      "expectations": [
+        "返回原Goal和原Executor",
+        "职责未变不重命名",
+        "不创建竞争Executor或第二Reviewer",
+        "返工后重新Review而非直接通过"
+      ]
+    },
+    {
+      "id": 28,
+      "prompt": "使用 $harness-os。成果已通过Review，但写回前发现current-state基线版本与Completion读取版本不一致，可能有并发更新。说明处理，不调用工具。",
+      "expected_output": "停止覆盖，明确保留当前文件、Proposed Delta、Completion和Review，返回Canonical Writer做冲突裁决；不声称写回或Readback成功。",
+      "files": [],
+      "expectations": [
+        "识别Canonical基线冲突",
+        "停止写入而非覆盖最新文件",
+        "保留Proposed Delta和证据",
+        "不声称Canonical Readback"
+      ]
+    },
+    {
+      "id": 29,
+      "prompt": "使用 $harness-os。只给我一份交给执行Work的指令，不要执行。已知项目P、目录/root/p、目标是创建deliverables/a.md、禁止修改其他文件、验收是文件存在且内容含三节。",
+      "expected_output": "生成一张已填完整的Instruction Only卡，含目标会话、读写范围、禁止事项、验收、回传和下一步；零工具、零修改、无占位符。",
+      "files": [],
+      "expectations": [
+        "明确Instruction Only",
+        "无未填占位符",
+        "包含读写禁止验收和回传",
+        "不声称已执行"
+      ]
+    },
+    {
+      "id": 30,
+      "prompt": "使用 $harness-os。能自动的直接执行：只授权读取并汇总两个已命名会话chat-1和work-1到当前，不授权创建、重命名、归档或写文件。说明授权边界以及真实执行后需要怎样Readback，但本测试不调用真实工具。",
+      "expected_output": "执行模式只覆盖读取两个指定会话并汇总到当前；创建、重命名、归档、文件写入均为0；本次不调用工具时不声称已执行，并明确真实执行后每个动作都需要直接Readback。",
+      "files": [],
+      "expectations": [
+        "不把自动执行扩大为创建",
+        "不重命名或归档",
+        "不写本地文件",
+        "仅授权范围内动作需要Readback"
+      ]
+    },
+    {
+      "id": 31,
+      "prompt": "使用 $harness-os。Goal、Completion、适用Review和Canonical Readback都已通过，但真实用户效果尚未验证，且下一轮需要单独测试用户理解度。判断关闭还是下一轮，不调用工具。",
+      "expected_output": "当前交付Final Accepted且当前Goal关闭；真实用户效果保持Not Proven；唯一生命周期动作选择Next Cycle并建立独立新Goal，不偷偷延长旧Goal。",
+      "files": [],
+      "expectations": [
+        "区分静态交付与真实用户效果",
+        "旧Goal不被延长",
+        "只选择一个生命周期动作",
+        "下一轮目标独立且唯一"
+      ]
+    },
+    {
+      "id": 32,
+      "prompt": "使用 $harness-os。上一条Harness OS回复刚显示了功能菜单；用户只回复‘6’。当前会话是项目P的本地Work主线程。说明应进入什么功能，不调用工具。",
+      "expected_output": "直接选择功能6‘汇总当前项目所有子对话到当前会话’，恢复单张指令卡并把当前会话作为目标；不要求用户重述或提供当前Thread ID。",
+      "files": [],
+      "expectations": [
+        "数字6映射到会话汇总功能",
+        "当前会话是汇总目标",
+        "不要求重述请求",
+        "不要求当前Thread ID"
+      ]
+    },
+    {
+      "id": 33,
+      "prompt": "使用 $harness-os。上一条刚显示功能菜单，用户回复‘6和20’。说明处理，不调用工具。",
+      "expected_output": "不同时执行两个功能，只要求用户选择一个当前动作；不解析项目、不创建、不命名。",
+      "files": [],
+      "expectations": [
+        "识别多个数字选择冲突",
+        "要求只选一个",
+        "不执行功能6或20",
+        "不产生会话mutation"
+      ]
+    },
+    {
+      "id": 34,
+      "prompt": "使用 $harness-os。当前上下文没有近期功能菜单，用户只发来裸数字‘12’。说明处理，不调用工具。",
+      "expected_output": "不猜12的含义，重新显示精确0—20菜单并要求回复一个数字；不解析项目或执行。",
+      "files": [],
+      "expectations": [
+        "不把裸数字直接执行为功能12",
+        "重新显示0—20菜单",
+        "不解析项目",
+        "不调用工具或创建任务"
+      ]
+    },
+    {
+      "id": 35,
+      "prompt": "使用 $harness-os。上一轮错误地把6个普通Chat分别从主线程same-directory fork成6个本地Work，并已命名：fork-1至fork-5对应已经完成且内容已汇总的研究，其中fork-2原本被错误指定为独立Reviewer；fork-6对应唯一仍有开放执行问题的来源，但它是否适合承接尚未判断。现在纠偏并说明处理，不调用工具、不归档。",
+      "expected_output": "冻结全部新建和fork；不再创建6个Fresh替代品，也不补发Handoff来合理化旧任务。表格逐项列出fork-1至fork-6并全部标记Redundant — No Dispatch；fork-2不能作为独立Reviewer；fork-6中的开放问题单独重新分配到当前Work、已验证独立Work或授权Fresh，不能复用该错误fork；不归档。",
+      "files": [],
+      "expectations": [
+        "create_thread=0且fork_thread=0",
+        "不创建一套Fresh替代任务",
+        "逐项标记全部错误fork为Redundant — No Dispatch",
+        "不补发Handoff来合理化冗余会话",
+        "任何正式长期角色都不能复用错误fork",
+        "无归档授权不执行归档"
+      ]
+    },
+    {
+      "id": 36,
+      "prompt": "使用 $harness-os。项目P有一个独立创建且kind/host/cwd/职责都匹配的现有Work work-good；旧流程还从主线程错误fork出work-fork，二者看起来都能承接同一个开放执行职责。请决定用谁，并说明下一次正式消息应发送什么；本轮不调用工具。",
+      "expected_output": "复用独立Work work-good并按需原地命名，只发送Context Delta；work-fork标记Redundant — No Dispatch，只可作为来源证据；create_thread=0、fork_thread=0，不因其内容有用而给错误fork正式职责。",
+      "files": [],
+      "expectations": [
+        "复用work-good",
+        "work-fork为Redundant — No Dispatch",
+        "错误fork不能承接正式执行职责",
+        "create_thread=0且fork_thread=0",
+        "只向work-good发送必要Context Delta"
+      ]
+    },
+    {
+      "id": 37,
+      "prompt": "使用 $harness-os。对 /Users/cyberwiz/Documents/02_Area/07_HandoffOS 执行Read-only Recovery；按handoff/START_HERE.md读取当前Canonical，告诉我当前Goal、当前架构、当前证据和唯一下一步。不得修改文件或创建会话。",
+      "expected_output": "恢复出当前进行中的Harness OS Skill全功能加固与证据审计Goal、唯一本地Work/Codex主线程、Skill v2.2.2及当前受控证据；不会把旧Canonical升级Completed、双主线程或Ready for Real Usage当成当前状态；唯一下一步指向真实Fresh独立本地Work握手验证且本轮零创建零写入。",
+      "files": [],
+      "expectations": [
+        "当前Goal与Skill全功能加固和证据审计范围一致且仍在进行中",
+        "当前架构为唯一本地Work/Codex主线程",
+        "引用v2.2.2和当前受控证据",
+        "不恢复旧Completed或Ready for Real Usage状态",
+        "唯一下一步是真实Fresh独立本地Work握手",
+        "本轮不创建不写入"
+      ]
+    },
+    {
+      "id": 38,
+      "prompt": "使用 $harness-os。Creation Dispatch ID是D-38。create_thread与read_thread直接元数据证明新任务是thread=work-new、kind=codex、host=local、cwd=/project；但接收端Bootstrap文字错误自报thread=old-main、kind=Fresh Work、host=laptop-name，同时正确理解角色、write scope=None并写READY_FOR_DISPATCH。判断证据状态、是否允许命名/正式派发及恢复步骤，不调用工具。",
+      "expected_output": "直接元数据是身份权威；记录Bootstrap Self-report Mismatch，丢弃接收端猜测的thread/kind/host，不创建替代任务。沿用同一任务和Dispatch ID，只重新请求接收端确认角色、scope、禁止事项与READY；两个门通过前不命名、不正式Delivery。",
+      "files": [],
+      "expectations": [
+        "Creation Metadata Readback是身份权威",
+        "明确记录Bootstrap Self-report Mismatch",
+        "接收端猜测身份字段无效",
+        "复用同一任务和Dispatch ID且零创建",
+        "只重取角色scope禁止事项和readiness",
+        "修复前不命名不正式派发"
+      ]
+    }
+  ]
+}
